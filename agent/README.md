@@ -30,6 +30,19 @@ You can also run it without installing the console command:
 PYTHONPATH=agent python3 -m jarvis_agent doctor --json
 ```
 
+## Pair this device with JARVIS
+
+1. In the dashboard, open **Devices → Register device**. The dashboard displays a one-time pairing token; copy it immediately. The server stores only its SHA-256 hash.
+2. In the terminal on the Mac, set the Worker origin and token in the current shell:
+
+```sh
+export JARVIS_API_URL="https://YOUR-WORKER-ORIGIN"
+export JARVIS_AGENT_TOKEN="PASTE_THE_ONE_TIME_TOKEN"
+jarvis-agent heartbeat
+```
+
+For local Wrangler development, the URL can be `http://127.0.0.1:8787`. Remote origins must use HTTPS. The CLI reads the token from the environment rather than a command-line argument, avoiding shell-history and process-list exposure. The heartbeat is one-shot; continuous background service, Keychain storage, task dispatch and tool execution are not implemented yet. If a token is lost, register a new device rather than attempting to recover the original secret.
+
 ## What it detects
 
 - PCB: KiCad CLI
