@@ -20,7 +20,7 @@
       <button class="nav-item" data-view="devices"><span>▣</span> Devices</button>
       <div class="nav-label section-gap">ENGINEERING</div>
       <div class="nav-item muted"><span>⌁</span> PCB & Electronics <em>PLANNED</em></div>
-      <div class="nav-item muted"><span>⬡</span> Mechanical CAD <em>PLANNED</em></div>
+      <button class="nav-item" data-view="cad"><span>⬡</span> Mechanical CAD <em>BETA</em></button>
       <div class="nav-item muted"><span>◉</span> Simulation <em>PLANNED</em></div>
       <div class="nav-item muted"><span>◇</span> Chemistry <em>PLANNED</em></div>
       <div class="sidebar-bottom">
@@ -69,6 +69,33 @@
         <div id="device-list" class="device-grid"></div>
       </section>
 
+      <section id="view-cad" class="view hidden">
+        <div class="cad-toolbar">
+          <div><div class="eyebrow cyan">PARAMETRIC MODELING / MILLIMETERS</div><p>Create editable solid parts, inspect them in 3D, and export manufacturing files.</p></div>
+          <div class="cad-actions"><button class="secondary" id="cad-save">Save project</button><button class="secondary" id="cad-open">Open project</button><input id="cad-file" type="file" accept=".json,application/json" hidden><button class="secondary" id="cad-export-scad">Export SCAD</button><button class="primary" id="cad-export-stl">Export STL</button></div>
+        </div>
+        <div class="cad-workspace">
+          <aside class="cad-library panel">
+            <div class="eyebrow">PART LIBRARY</div><h3>Primitives</h3>
+            <button class="cad-add" data-cad-add="box"><b>▰</b><span>Box<small>Rectangular solid</small></span><em>+</em></button>
+            <button class="cad-add" data-cad-add="cylinder"><b>◉</b><span>Cylinder<small>Round solid</small></span><em>+</em></button>
+            <button class="cad-add" data-cad-add="sphere"><b>●</b><span>Sphere<small>Spherical solid</small></span><em>+</em></button>
+            <div class="eyebrow cad-section-label">MODEL TREE</div><div id="cad-object-list" class="cad-object-list"></div>
+            <div class="cad-library-foot"><span id="cad-part-count">0 PARTS</span><button id="cad-delete" class="secondary" disabled>Delete selected</button></div>
+          </aside>
+          <section class="cad-viewport-panel panel">
+            <div class="cad-viewport-head"><span id="cad-selection-label">No selection</span><span>DRAG TO ORBIT · SCROLL TO ZOOM</span><button id="cad-reset-view" class="secondary">Reset view</button></div>
+            <canvas id="cad-canvas" aria-label="Interactive 3D CAD viewport"></canvas>
+            <div class="cad-viewport-foot"><span id="cad-view-status">Ready · millimeters</span><span>LOCAL BROWSER CAD</span></div>
+          </section>
+          <aside class="cad-properties panel">
+            <div class="eyebrow">PARAMETERS</div><h3>Part properties</h3>
+            <div id="cad-properties-content" class="cad-properties-content"><div class="empty">Select or add a part to edit its parameters.</div></div>
+          </aside>
+        </div>
+        <div class="notice cad-note"><span>i</span><div><b>Prototype CAD scope</b><p>This is a working parametric primitive modeler. It exports STL meshes and OpenSCAD source. It is not yet a feature-tree CAD kernel: sketches, fillets, booleans, assemblies, STEP export and manufacturing validation are not implemented.</p></div></div>
+      </section>
+
       <section id="view-settings" class="view hidden">
         <article class="panel settings-panel"><div class="eyebrow">ACCESS & CONFIGURATION</div><h3>API connection</h3><p>Your token is stored in this browser tab's session storage and sent only to this app's API.</p><label for="api-token">Bearer token</label><input id="api-token" type="password" autocomplete="off" placeholder="Paste your local or deployed token"><div class="settings-actions"><button class="primary" id="save-token">Save token</button><button class="secondary" id="clear-token">Clear</button></div><p id="settings-message" class="hint">No token is embedded in the app.</p></article>
         <article class="panel settings-panel"><div class="eyebrow">SYSTEM POLICY</div><h3>Free-tier guardrails</h3><ul><li>No paid AI provider fallback.</li><li>No automatic plan upgrades.</li><li>Cloud quota exhaustion must pause work.</li><li>Physical actions require confirmation.</li></ul></article>
@@ -83,6 +110,6 @@
 
   <dialog id="device-dialog"><form method="dialog" id="device-form"><div class="dialog-head"><div><div class="eyebrow">ENDPOINTS</div><h3>Register device</h3></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div><label>Device name<input name="name" maxlength="80" required placeholder="Main MacBook"></label><label>Platform<select name="platform"><option>macOS</option><option>iOS</option><option>Windows</option><option>Linux</option></select></label><div class="dialog-actions"><button class="secondary" value="cancel">Cancel</button><button class="primary" id="create-device-submit" value="default">Register</button></div></form></dialog>
 
-  <script src="/app.js" defer></script>
+  <script src="/app.js" defer></script>\n  <script src="/cad.js" defer></script>
 </body>
 </html>
