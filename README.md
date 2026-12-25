@@ -35,16 +35,26 @@ Cloud services are quota-limited. T must fail closed when configuration or quota
 
 Requirements: Node.js 20+ and npm.
 
-1. Install dependencies: `npm install`
-2. Create a D1 database: `npx wrangler d1 create t-jarvis`
-3. Copy the returned database ID into `wrangler.toml`.
-4. Copy `.dev.vars.example` to `.dev.vars`.
-5. Generate a token with `npm run token`, then paste it into `.dev.vars` as `JARVIS_API_TOKEN=...`.
-6. Initialize the schema: `npm run db:local`.
-7. Start the app: `npm run dev`.
-8. Open the local URL printed by Wrangler and paste the same token into Settings.
+1. Clone the repository and enter it.
+2. Install dependencies: `npm install`.
+3. Copy `.dev.vars.example` to `.dev.vars`.
+4. Generate a token with `npm run token`, then paste it into `.dev.vars` as `JARVIS_API_TOKEN=...`.
+5. Initialize the local D1 database: `npm run db:local`.
+6. Start the app: `npm run dev`.
+7. Open the local URL printed by Wrangler and paste the same token into Settings.
 
-For deployed use, replace the local placeholder database ID with the real D1 ID, apply the schema remotely with `npm run db:remote`, and set `JARVIS_API_TOKEN` using `npx wrangler secret put JARVIS_API_TOKEN`. Never commit real tokens or `.dev.vars`.
+The checked-in D1 ID is a local-development placeholder. You do **not** need to create a Cloudflare account or remote database to run the local prototype.
+
+### Optional Cloudflare deployment
+
+1. Sign in with `npx wrangler login`.
+2. Create a D1 database: `npx wrangler d1 create t-jarvis`.
+3. Replace the placeholder `database_id` in `wrangler.toml` with the ID returned by Wrangler.
+4. Apply the schema: `npm run db:remote`.
+5. Set the production token: `npx wrangler secret put JARVIS_API_TOKEN`.
+6. Deploy: `npm run deploy`.
+
+Cloudflare free quotas and product terms can change. This project does not enable paid fallbacks or automatic plan upgrades. Check current account limits before deploying.
 
 ## Security notes
 
