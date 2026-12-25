@@ -15,7 +15,7 @@ from .cloud import send_heartbeat
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="jarvis-agent",
-        description="Inspect local engineering tools or send a one-shot device heartbeat.",
+        description="Inspect local engineering tools or keep this device connected to JARVIS.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
     doctor = subparsers.add_parser("doctor", help="List detected engineering applications.")
