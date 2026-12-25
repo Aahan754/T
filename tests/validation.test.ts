@@ -27,4 +27,9 @@ describe("request validation", () => {
     expect(isRecord([])).toBe(false);
     expect(isRecord(null)).toBe(false);
   });
+
+  it("rejects timestamps with offsets when canonical UTC is required", () => {
+    expect(isIsoDate("2026-12-25T12:00:00Z")).toBe(false);
+    expect(isIsoDate("2026-12-25T12:00:00.000Z")).toBe(true);
+  });
 });
