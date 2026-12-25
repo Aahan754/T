@@ -10,6 +10,7 @@ import time
 from . import __version__
 from .inventory import discover_tools
 from .cloud import send_heartbeat
+from .kicad import run_rule_check
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -24,6 +25,13 @@ def build_parser() -> argparse.ArgumentParser:
     heartbeat.add_argument("--timeout", type=float, default=10.0, help="Network timeout in seconds (1–60).")
     watch = subparsers.add_parser("watch", help="Keep this device online while this command runs.")
     watch.add_argument("--interval", type=float, default=45.0, help="Heartbeat interval in seconds (15–300).")
+    kicad = subparsers.add_parser("kicad", help="Run a non-destructive KiCad design check.")
+    kicad_checks = kicad.add_subparsers(dest="kicad_check", required=True)
+    for check in ("erc", "drc"):
+        command = kicad_checks.add_parser(check, help=f"Run KiCad {check.upper()}.")
+        command.add_argument("--project", required=True, help="Input .kicad_sch or .kicad_pcb file.")
+        command.add_argument("--report", required=True, help="New JSON report path; existing files are never overwritten.")
+        command.add_argument("--timeout", type=float, default=120.0, help="Maximum runtime in seconds (1–600).")
     return parser
 
 
@@ -81,6 +89,14 @@ def main(argv: list[str] | None = None) -> int:
         except KeyboardInterrupt:
             print("JARVIS device heartbeat stopped.")
             return 0
+    if args.command == "kicad":
+        try:
+            result = run_rule_check(args.kicad_check, args.project, args.report, timeout=args.timeout)
+        except (OSError, ValueError, RuntimeError) as error:
+            print(f"KiCad check failed: {error}", file=sys.stderr)
+            return 1
+        print(json.dumps(result, indent=2))
+        return 0 if result["status"] == "completed" else 1
     return 2
 
 
