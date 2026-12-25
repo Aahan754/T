@@ -119,10 +119,16 @@ $("#device-form").addEventListener("submit", async (event) => {
     const created = await api("/api/devices", { method:"POST", body:JSON.stringify({ name:form.get("name"), platform:form.get("platform"), capabilities:[] })});
     event.currentTarget.reset(); $("#device-dialog").close(); await refresh();
     if (created.agent_token) {
-      const commands = 'export JARVIS_API_URL="' + window.location.origin + '"\\n' +
-        'export JARVIS_AGENT_TOKEN="' + created.agent_token + '"\\n' +
-        'jarvis-agent heartbeat';
-      alert("Device registered. Copy this one-time pairing setup now; the token will not be shown again.\\n\\n" + commands);
+      const commands = [
+        'export JARVIS_API_URL="' + window.location.origin + '"',
+        'export JARVIS_AGENT_TOKEN="' + created.agent_token + '"',
+        'jarvis-agent heartbeat'
+      ].join(String.fromCharCode(10));
+      alert([
+        "Device registered. Copy this one-time pairing setup now; the token will not be shown again.",
+        "",
+        commands
+      ].join(String.fromCharCode(10)));
     }
   } catch (error) { alert(error.message); } finally { submit.disabled = false; }
 });
