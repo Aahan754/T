@@ -127,6 +127,9 @@ async function api(request: Request, env: Env): Promise<Response> {
   }
 
   if (path === "/api/devices" && method === "GET") {
+    const staleBefore = new Date(Date.now() - 90_000).toISOString();
+    await env.DB.prepare("UPDATE devices SET status='offline' WHERE status='online' AND last_seen < ?")
+      .bind(staleBefore).run();
     const result = await env.DB.prepare(
       "SELECT id,name,platform,status,last_seen,capabilities_json,created_at FROM devices ORDER BY name ASC"
     ).all();
@@ -145,18 +148,19 @@ async function api(request: Request, env: Env): Promise<Response> {
       ? input.capabilities.filter((x): x is string => typeof x === "string" && x.length <= 40).slice(0, 20)
       : [];
     await env.DB.prepare(
-      "INSERT INTO devices (id,name,platform,status,last_seen,capabilities_json,created_at) VALUES (?,?,?,'online',?,?,?)"
-    ).bind(deviceId, name, platform, createdAt, JSON.stringify(capabilities), createdAt).run();
+      "INSERT INTO devices (id,name,platform,status,last_seen,capabilities_json,created_at) VALUES (?,?,?,'offline',NULL,?,?)"
+    ).bind(deviceId, name, platform, JSON.stringify(capabilities), createdAt).run();
     await audit(env, "device.registered", deviceId, platform);
-    return json({ device: { id: deviceId, name, platform, status: "online", last_seen: createdAt, capabilities } }, 201);
+    return json({ device: { id: deviceId, name, platform, status: "offline", last_seen: null, capabilities } }, 201);
   }
 
   const heartbeatMatch = path.match(/^\/api\/devices\/([a-f0-9-]+)\/heartbeat$/i);
   if (heartbeatMatch && method === "POST") {
+    const seenAt = now();
     const result = await env.DB.prepare("UPDATE devices SET status='online',last_seen=? WHERE id=?")
-      .bind(now(), heartbeatMatch[1]).run();
+      .bind(seenAt, heartbeatMatch[1]).run();
     if (!result.meta.changes) return json({ error: "Device not found." }, 404);
-    return json({ ok: true, last_seen: now() });
+    return json({ ok: true, last_seen: seenAt });
   }
 
   if (path === "/api/audit" && method === "GET") {
