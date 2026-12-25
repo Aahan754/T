@@ -79,7 +79,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Could not start device heartbeat: {error}", file=sys.stderr)
             return 1
         except KeyboardInterrupt:
-            print("\\nJARVIS device heartbeat stopped.")
+            print("JARVIS device heartbeat stopped.")
             return 0
     return 2
 
