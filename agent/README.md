@@ -59,6 +59,16 @@ Use your actual project paths. The report directory must already exist, and the 
 
 The KiCad CLI syntax follows the official [KiCad command-line documentation](https://docs.kicad.org/master/en/cli/cli.html).
 
+## Non-reactive molecular descriptors
+
+If RDKit is installed, the agent can calculate basic descriptors for a supplied molecular structure:
+
+```sh
+jarvis-agent chemistry describe --smiles "O"
+```
+
+The output includes formula, molecular weight, estimated logP, polar surface area, hydrogen-bond counts, rotatable bonds and ring count. This is a virtual descriptor calculation only: it does not model reactions, design or explain syntheses, assess toxicity/safety, or provide handling or experimental instructions. RDKit is optional; install it separately in the Python environment if you need this feature.
+
 ## What it detects
 
 - PCB: KiCad CLI
