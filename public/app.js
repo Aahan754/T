@@ -122,7 +122,8 @@ $("#device-form").addEventListener("submit", async (event) => {
       const commands = [
         'export JARVIS_API_URL="' + window.location.origin + '"',
         'export JARVIS_AGENT_TOKEN="' + created.agent_token + '"',
-        'jarvis-agent heartbeat'
+        'jarvis-agent heartbeat',
+        'jarvis-agent watch'
       ].join(String.fromCharCode(10));
       alert([
         "Device registered. Copy this one-time pairing setup now; the token will not be shown again.",
