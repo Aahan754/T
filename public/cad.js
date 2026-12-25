@@ -101,7 +101,7 @@
     const faces=[];
     for(const p of state.parts){const m=mesh(p);for(const f of m.f){const pts=f.map(i=>camera(m.v[i],w,h,scale));
       const ax=pts[1].x-pts[0].x,ay=pts[1].y-pts[0].y,bx=pts[2].x-pts[0].x,by=pts[2].y-pts[0].y,area=ax*by-ay*bx;
-      if(area>0)faces.push({pts,d:(pts[0].d+pts[1].d+pts[2].d)/3,selected:p.id===state.selected,area});
+      if(area<0)faces.push({pts,d:(pts[0].d+pts[1].d+pts[2].d)/3,selected:p.id===state.selected,area});
     }}
     faces.sort((a,b)=>b.d-a.d);
     for(const face of faces){const p=face.pts;ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.lineTo(p[2].x,p[2].y);ctx.closePath();
@@ -115,7 +115,7 @@
     const out=["// T JARVIS CAD export","// Units: millimeters","$fn = 48;",""];
     for(const p of state.parts){
       const shape=p.type==="box"?"cube(["+[p.width,p.depth,p.height].join(", ")+ "], center=true);":
-        p.type==="cylinder"?"cylinder(h="+p.height+", d1="+p.width+", d2="+p.depth+", center=true);":
+        p.type==="cylinder"?"scale(["+(p.width/p.depth).toFixed(6)+", 1, 1]) cylinder(h="+p.height+", d="+p.depth+", center=true);":
         "scale(["+(p.width/p.height).toFixed(6)+", "+(p.depth/p.height).toFixed(6)+", 1]) sphere(d="+p.height+");";
       out.push("// "+p.name,"translate(["+[p.x,p.y,p.z].join(", ")+"]) rotate(["+[p.rx,p.ry,p.rz].join(", ")+"]) { "+shape+" }","");
     }
@@ -174,6 +174,11 @@
   canvas.addEventListener("pointerup",()=>state.dragging=false);canvas.addEventListener("pointercancel",()=>state.dragging=false);
   canvas.addEventListener("wheel",e=>{e.preventDefault();state.zoom=Math.max(.25,Math.min(4,state.zoom*(e.deltaY>0?.9:1.1)));draw();},{passive:false});
   window.addEventListener("resize",draw);
+  const cadView = $("#view-cad");
+  if (cadView && typeof MutationObserver !== "undefined") {
+    new MutationObserver(() => { if (!cadView.classList.contains("hidden")) requestAnimationFrame(draw); })
+      .observe(cadView, { attributes: true, attributeFilter: ["class"] });
+  }
   try{const saved=localStorage.getItem(STORE);if(saved)load(JSON.parse(saved));else add("box");}catch(err){console.warn("Could not restore CAD project",err);add("box");}
   tree();properties();draw();
 })();
