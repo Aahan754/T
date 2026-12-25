@@ -10,10 +10,14 @@
   const defaults = {
     box: { width: 40, depth: 30, height: 20 },
     cylinder: { width: 30, depth: 30, height: 25 },
-    sphere: { width: 30, depth: 30, height: 30 }
+    sphere: { width: 30, depth: 30, height: 30 },
+    extruded_rectangle: { width: 40, depth: 30, height: 20 },
+    extruded_circle: { width: 30, depth: 30, height: 20 }
   };
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c]);
   const part = () => state.parts.find(p => p.id === state.selected) || null;
+  const nextPartId = () => { let id; do { id = "part-" + serial++; } while (state.parts.some(p => p.id === id)); return id; };
+  const partLabel = (type) => ({ extruded_rectangle: "Extruded Rectangle", extruded_circle: "Extruded Circle" }[type] || type[0].toUpperCase()+type.slice(1));
   const status = (s) => { $("#cad-view-status").textContent = s; };
   function download(name, text, type) {
     const url = URL.createObjectURL(new Blob([text], { type }));
@@ -22,14 +26,14 @@
   }
   function add(type) {
     if (!defaults[type]) return;
-    const p = { id: "part-" + serial++, type, name: type[0].toUpperCase()+type.slice(1)+" "+(state.parts.filter(x=>x.type===type).length+1),
+    const p = { id: nextPartId(), type, name: partLabel(type)+" "+(state.parts.filter(x=>x.type===type).length+1),
       ...defaults[type], x: state.parts.length*8, y: 0, z: 0, rx: 0, ry: 0, rz: 0, segments: 32 };
     state.parts.push(p); state.selected = p.id; tree(); properties(); draw(); status("Modified · unsaved changes");
   }
   function tree() {
     $("#cad-object-list").innerHTML = state.parts.length ? state.parts.map(p =>
       '<button class="cad-object '+(p.id===state.selected?"active":"")+'" data-cad-select="'+esc(p.id)+'"><span>'+
-      (p.type==="box"?"▰":p.type==="cylinder"?"◉":"●")+'</span><span>'+esc(p.name)+'</span></button>').join("") :
+      (p.type==="box"?"▰":p.type==="cylinder"?"◉":p.type==="extruded_rectangle"?"▱":p.type==="extruded_circle"?"◯":"●")+'</span><span>'+esc(p.name)+'</span></button>').join("") :
       '<div class="empty">No parts yet. Add a primitive above.</div>';
     $("#cad-part-count").textContent = state.parts.length+" PART"+(state.parts.length===1?"":"S");
     $("#cad-delete").disabled = !part();
@@ -63,11 +67,11 @@
   }
   function mesh(p) {
     const v=[],f=[],V=(x,y,z)=>(v.push([x,y,z]),v.length-1),T=(a,b,c)=>f.push([a,b,c]);
-    if(p.type==="box"){
+    if(p.type==="box" || p.type==="extruded_rectangle"){
       const x=p.width/2,y=p.depth/2,z=p.height/2;
       const q=[V(-x,-y,-z),V(x,-y,-z),V(x,y,-z),V(-x,y,-z),V(-x,-y,z),V(x,-y,z),V(x,y,z),V(-x,y,z)];
       [[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]].forEach(t=>T(q[t[0]],q[t[1]],q[t[2]]));
-    } else if(p.type==="cylinder"){
+    } else if(p.type==="cylinder" || p.type==="extruded_circle"){
       const n=Math.max(8,Math.min(128,Math.round(p.segments||32))),r=p.width/2,s=p.depth/2,z=p.height/2,lo=[],hi=[];
       for(let i=0;i<n;i++){const a=i*2*Math.PI/n;lo.push(V(Math.cos(a)*r,Math.sin(a)*s,-z));hi.push(V(Math.cos(a)*r,Math.sin(a)*s,z));}
       const cb=V(0,0,-z),ct=V(0,0,z);
@@ -114,8 +118,8 @@
   function scad() {
     const out=["// T JARVIS CAD export","// Units: millimeters","$fn = 48;",""];
     for(const p of state.parts){
-      const shape=p.type==="box"?"cube(["+[p.width,p.depth,p.height].join(", ")+ "], center=true);":
-        p.type==="cylinder"?"scale(["+(p.width/p.depth).toFixed(6)+", 1, 1]) cylinder(h="+p.height+", d="+p.depth+", center=true);":
+      const shape=(p.type==="box" || p.type==="extruded_rectangle")?"cube(["+[p.width,p.depth,p.height].join(", ")+ "], center=true);":
+        (p.type==="cylinder" || p.type==="extruded_circle")?"scale(["+(p.width/p.depth).toFixed(6)+", 1, 1]) cylinder(h="+p.height+", d="+p.depth+", center=true);":
         "scale(["+(p.width/p.height).toFixed(6)+", "+(p.depth/p.height).toFixed(6)+", 1]) sphere(d="+p.height+");";
       out.push("// "+p.name,"translate(["+[p.x,p.y,p.z].join(", ")+"]) rotate(["+[p.rx,p.ry,p.rz].join(", ")+"]) { "+shape+" }","");
     }
@@ -144,7 +148,7 @@
       "import json, os",
       "import FreeCAD as App",
       "import FreeCADGui as Gui",
-      "import Part, Mesh",
+      "import Part, Mesh, Sketcher",
       "from FreeCAD import Vector, Matrix, Placement, Rotation",
       "try:",
       "    from PySide6.QtWidgets import QFileDialog",
@@ -157,7 +161,29 @@
       "    features = []",
       "    for p in parts:",
       "        w, d, h = float(p['width']), float(p['depth']), float(p['height'])",
-      "        if p['type'] == 'box':",
+      "        if p['type'] == 'extruded_rectangle' or p['type'] == 'extruded_circle':",
+      "            sketch = doc.addObject('Sketcher::SketchObject', 'Sketch_' + str(len(features) + 1))",
+      "            sketch.Label = str(p['name'])[:40] + ' profile'",
+      "            if p['type'] == 'extruded_rectangle':",
+      "                points = [Vector(-w/2, -d/2, 0), Vector(w/2, -d/2, 0), Vector(w/2, d/2, 0), Vector(-w/2, d/2, 0)]",
+      "                for i in range(4): sketch.addGeometry(Part.LineSegment(points[i], points[(i + 1) % 4]), False)",
+      "                sketch.addConstraint([Sketcher.Constraint('Coincident', 0, 2, 1, 1), Sketcher.Constraint('Coincident', 1, 2, 2, 1), Sketcher.Constraint('Coincident', 2, 2, 3, 1), Sketcher.Constraint('Coincident', 3, 2, 0, 1), Sketcher.Constraint('Horizontal', 0), Sketcher.Constraint('Vertical', 1), Sketcher.Constraint('Horizontal', 2), Sketcher.Constraint('Vertical', 3), Sketcher.Constraint('Distance', 0, w), Sketcher.Constraint('Distance', 1, d), Sketcher.Constraint('DistanceX', 0, 1, -w/2), Sketcher.Constraint('DistanceY', 0, 1, -d/2)])",
+      "            else:",
+      "                sketch.addGeometry(Part.Circle(Vector(0, 0, 0), Vector(0, 0, 1), w/2), False)",
+      "                sketch.addConstraint([Sketcher.Constraint('Radius', 0, w/2), Sketcher.Constraint('DistanceX', 0, 3, 0.0), Sketcher.Constraint('DistanceY', 0, 3, 0.0)])",
+      "            rx = Rotation(Vector(1, 0, 0), float(p['rx']))",
+      "            ry = Rotation(Vector(0, 1, 0), float(p['ry']))",
+      "            rz = Rotation(Vector(0, 0, 1), float(p['rz']))",
+      "            sketch.Placement = Placement(Vector(float(p['x']), float(p['y']), float(p['z']) - h/2), rx.multiply(ry).multiply(rz))",
+      "            obj = doc.addObject('Part::Extrusion', 'Extrusion_' + str(len(features) + 1))",
+      "            obj.Label = str(p['name'])[:48]",
+      "            obj.Base = sketch",
+      "            obj.Dir = Vector(0, 0, h)",
+      "            obj.Solid = True",
+      "            sketch.Visibility = False",
+      "            features.append(obj)",
+      "            continue",
+      "        elif p['type'] == 'box':",
       "            shape = Part.makeBox(w, d, h, Vector(-w/2, -d/2, -h/2))",
       "        elif p['type'] == 'cylinder':",
       "            shape = Part.makeCylinder(d/2, h, Vector(0, 0, -h/2))",
@@ -202,12 +228,12 @@
     if(!data||data.format!=="t-jarvis-cad"||!Array.isArray(data.parts)||data.parts.length>500)throw new Error("Unsupported T CAD project file.");
     const clean=data.parts.map(p=>{
       if(!p||!defaults[p.type])throw new Error("Unsupported primitive in project.");
-      const q={id:typeof p.id==="string"?p.id:"part-"+serial++,type:p.type,name:String(p.name||"Part").slice(0,48)};
+      const q={id:typeof p.id==="string"&&p.id.length<=80?p.id:nextPartId(),type:p.type,name:String(p.name||"Part").slice(0,48)};
       for(const k of ["width","depth","height"]){q[k]=Number(p[k]);if(!Number.isFinite(q[k])||q[k]<.5||q[k]>10000)throw new Error("Invalid part dimension.");}
       for(const k of ["x","y","z","rx","ry","rz"]){q[k]=Number(p[k]||0);if(!Number.isFinite(q[k])||Math.abs(q[k])>100000)throw new Error("Invalid part transform.");}
       q.segments=Math.max(8,Math.min(128,Math.round(Number(p.segments)||32)));return q;
     });
-    state.parts=clean;state.selected=clean[0]?.id||null;serial=clean.length+1;tree();properties();draw();status("Project loaded · "+clean.length+" parts");
+    const ids = new Set(); for (const p of clean) { if (ids.has(p.id)) p.id = nextPartId(); ids.add(p.id); } state.parts=clean;state.selected=clean[0]?.id||null;tree();properties();draw();status("Project loaded · "+clean.length+" parts");
   }
   document.addEventListener("click",e=>{
     const addButton=e.target.closest("[data-cad-add]");if(addButton){add(addButton.dataset.cadAdd);return;}
