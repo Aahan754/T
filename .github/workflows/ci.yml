@@ -13,5 +13,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: node --check public/app.js\n      - run: node --check public/cad.js\n      - run: npm run typecheck
+      - run: node --check public/app.js
+      - run: node --check public/cad.js
+      - run: npm run typecheck
       - run: npm test
