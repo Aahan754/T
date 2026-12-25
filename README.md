@@ -12,7 +12,7 @@ The first vertical slice provides:
 - Reminder scheduling data (cloud scheduler integration is a later milestone).
 - Explicit boundaries between cloud work and work that requires an online local device.
 
-The prototype does **not** claim to execute CAD, CFD, PCB design, chemistry experiments, or printer jobs yet. Those require local, task-specific adapters and approval gates.
+The local agent now runs non-destructive KiCad schematic ERC and PCB DRC checks and writes user-selected JSON reports. Mechanical CAD, CFD, circuit simulation, structural simulation, Creality printing, and computational chemistry still need task-specific adapters and verification.
 
 ## Local engineering agent
 
@@ -25,7 +25,7 @@ python -m pip install -e ./agent
 jarvis-agent doctor
 ```
 
-It detects candidate installations for KiCad, FreeCAD, OpenSCAD, OpenFOAM, ParaView, ngspice, CalculiX, Elmer FEM, Creality Print, OrcaSlicer, Cura, RDKit, Cantera, DWSIM and Avogadro. Detection does not prove an application works. The agent can also send an authenticated heartbeat using a per-device pairing token and keep the device online with a foreground watch process; it still does not launch tools, change files, dispatch jobs or control hardware. See [agent/README.md](agent/README.md) for pairing instructions.
+It detects candidate installations for KiCad, FreeCAD, OpenSCAD, OpenFOAM, ParaView, ngspice, CalculiX, Elmer FEM, Creality Print, OrcaSlicer, Cura, RDKit, Cantera, DWSIM and Avogadro. Detection does not prove an application works. The agent can also send an authenticated heartbeat using a per-device pairing token and keep the device online with a foreground watch process. Its KiCad adapter runs only explicit ERC/DRC checks and writes new report files; it does not edit designs, dispatch cloud jobs or control hardware. See [agent/README.md](agent/README.md) for pairing instructions.
 
 ## Architecture
 
@@ -76,7 +76,7 @@ Cloudflare free quotas and product terms can change. This project does not enabl
 
 - All API routes except `/api/health` require a bearer token.
 - The browser stores the token only in session storage.
-- Device pairing and foreground heartbeats are implemented; task dispatch/execution, file access, printer control, code changes, and external side effects are not implemented in this prototype.
+- Device pairing, foreground heartbeats and explicit local KiCad ERC/DRC checks are implemented. Remote task dispatch/execution, other engineering adapters, printer control and unattended physical actions are not implemented.
 - The device-pairing migration must be applied once to every D1 database, whether new or existing.
 - Do not expose an unauthenticated deployment to the public internet.
 - Physical fabrication and simulation jobs must require explicit approval and report verifiable results.
