@@ -70,8 +70,10 @@ async function refresh() {
     state.devices = devices.devices || [];
     renderTasks(); renderReminders(); renderDevices();
     $("#connection-label").textContent = "API connected";
+    $("#system-pill").innerHTML = "<i></i> API CONNECTED";
   } catch (error) {
     $("#connection-label").textContent = token() ? "API unavailable" : "Token required";
+    $("#system-pill").innerHTML = "<i style=\"background:#e9b96c\"></i> " + (token() ? "API UNAVAILABLE" : "TOKEN REQUIRED");
     if (token()) showMessage(error.message, true);
     state.tasks = []; state.reminders = []; state.devices = [];
     renderTasks(); renderReminders(); renderDevices();
@@ -139,6 +141,6 @@ $("#clear-token").addEventListener("click", () => {
 $("#api-token").value = token();
 $("#current-date").textContent = new Date().toLocaleDateString([], { weekday:"short", month:"short", day:"numeric" });
 fetch("/api/health").then((r) => r.json()).then((d) => {
-  if (d.ok) $("#connection-label").textContent = token() ? "Connecting…" : "Token required";
-}).catch(() => $("#connection-label").textContent = "API offline");
+  if (d.ok) { $("#connection-label").textContent = token() ? "Connecting…" : "Token required"; $("#system-pill").innerHTML = "<i></i> API READY"; }
+}).catch(() => { $("#connection-label").textContent = "API offline"; $("#system-pill").innerHTML = "<i style=\"background:#e87979\"></i> API OFFLINE"; });
 refresh();
