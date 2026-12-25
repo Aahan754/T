@@ -20,7 +20,7 @@
 - Rate limiting and abuse monitoring.
 - End-to-end encryption for future local-agent traffic.
 - Fine-grained file/app permissions.
-- Continuous local-agent service, task dispatch and engineering-tool execution beyond the fixed KiCad ERC/DRC checks.
+- Continuous local-agent service, task dispatch and engineering-tool execution beyond the fixed KiCad ERC/DRC checks and non-reactive RDKit descriptors.
 
 Device heartbeat is the only enabled local-agent network action. KiCad checks are local-only, explicit CLI commands with fixed arguments, a timeout and no shell invocation. Do not enable tool execution or expose this prototype publicly until the remaining authorization, rate-limit, revocation and file/app permission controls are implemented. Keep the deployment private and use a strong random dashboard token.
 
