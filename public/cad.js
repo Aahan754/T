@@ -16,6 +16,8 @@
   };
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c]);
   const part = () => state.parts.find(p => p.id === state.selected) || null;
+  const nextPartId = () => { let id; do { id = "part-" + serial++; } while (state.parts.some(p => p.id === id)); return id; };
+  const partLabel = (type) => ({ extruded_rectangle: "Extruded Rectangle", extruded_circle: "Extruded Circle" }[type] || type[0].toUpperCase()+type.slice(1));
   const status = (s) => { $("#cad-view-status").textContent = s; };
   function download(name, text, type) {
     const url = URL.createObjectURL(new Blob([text], { type }));
@@ -24,14 +26,14 @@
   }
   function add(type) {
     if (!defaults[type]) return;
-    const p = { id: "part-" + serial++, type, name: type[0].toUpperCase()+type.slice(1)+" "+(state.parts.filter(x=>x.type===type).length+1),
+    const p = { id: nextPartId(), type, name: partLabel(type)+" "+(state.parts.filter(x=>x.type===type).length+1),
       ...defaults[type], x: state.parts.length*8, y: 0, z: 0, rx: 0, ry: 0, rz: 0, segments: 32 };
     state.parts.push(p); state.selected = p.id; tree(); properties(); draw(); status("Modified · unsaved changes");
   }
   function tree() {
     $("#cad-object-list").innerHTML = state.parts.length ? state.parts.map(p =>
       '<button class="cad-object '+(p.id===state.selected?"active":"")+'" data-cad-select="'+esc(p.id)+'"><span>'+
-      (p.type==="box"?"▰":p.type==="cylinder"?"◉":"●")+'</span><span>'+esc(p.name)+'</span></button>').join("") :
+      (p.type==="box"?"▰":p.type==="cylinder"?"◉":p.type==="extruded_rectangle"?"▱":p.type==="extruded_circle"?"◯":"●")+'</span><span>'+esc(p.name)+'</span></button>').join("") :
       '<div class="empty">No parts yet. Add a primitive above.</div>';
     $("#cad-part-count").textContent = state.parts.length+" PART"+(state.parts.length===1?"":"S");
     $("#cad-delete").disabled = !part();
@@ -224,12 +226,12 @@
     if(!data||data.format!=="t-jarvis-cad"||!Array.isArray(data.parts)||data.parts.length>500)throw new Error("Unsupported T CAD project file.");
     const clean=data.parts.map(p=>{
       if(!p||!defaults[p.type])throw new Error("Unsupported primitive in project.");
-      const q={id:typeof p.id==="string"?p.id:"part-"+serial++,type:p.type,name:String(p.name||"Part").slice(0,48)};
+      const q={id:typeof p.id==="string"&&p.id.length<=80?p.id:nextPartId(),type:p.type,name:String(p.name||"Part").slice(0,48)};
       for(const k of ["width","depth","height"]){q[k]=Number(p[k]);if(!Number.isFinite(q[k])||q[k]<.5||q[k]>10000)throw new Error("Invalid part dimension.");}
       for(const k of ["x","y","z","rx","ry","rz"]){q[k]=Number(p[k]||0);if(!Number.isFinite(q[k])||Math.abs(q[k])>100000)throw new Error("Invalid part transform.");}
       q.segments=Math.max(8,Math.min(128,Math.round(Number(p.segments)||32)));return q;
     });
-    state.parts=clean;state.selected=clean[0]?.id||null;serial=clean.length+1;tree();properties();draw();status("Project loaded · "+clean.length+" parts");
+    const ids = new Set(); for (const p of clean) { if (ids.has(p.id)) p.id = nextPartId(); ids.add(p.id); } state.parts=clean;state.selected=clean[0]?.id||null;tree();properties();draw();status("Project loaded · "+clean.length+" parts");
   }
   document.addEventListener("click",e=>{
     const addButton=e.target.closest("[data-cad-add]");if(addButton){add(addButton.dataset.cadAdd);return;}
