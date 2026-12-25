@@ -25,7 +25,7 @@ python -m pip install -e ./agent
 jarvis-agent doctor
 ```
 
-It detects candidate installations for KiCad, FreeCAD, OpenSCAD, OpenFOAM, ParaView, ngspice, CalculiX, Elmer FEM, Creality Print, OrcaSlicer, Cura, RDKit, Cantera, DWSIM and Avogadro. Detection does not prove an application works; the agent does not launch tools, change files, connect to the cloud or control hardware. See [agent/README.md](agent/README.md).
+It detects candidate installations for KiCad, FreeCAD, OpenSCAD, OpenFOAM, ParaView, ngspice, CalculiX, Elmer FEM, Creality Print, OrcaSlicer, Cura, RDKit, Cantera, DWSIM and Avogadro. Detection does not prove an application works. The agent can also send a one-shot authenticated heartbeat using a per-device pairing token; it still does not launch tools, change files, dispatch jobs or control hardware. See [agent/README.md](agent/README.md) for pairing instructions.
 
 ## Architecture
 
@@ -55,6 +55,7 @@ Requirements: Node.js 20+ and npm.
 5. Initialize the local D1 database: `npm run db:local`.
 6. Start the app: `npm run dev`.
 7. Open the local URL printed by Wrangler and paste the same token into Settings.
+8. Open **Devices → Register device** to create a device-specific pairing token. Copy the one-time terminal commands shown by the dashboard and run them in the Mac terminal after installing the local agent.
 
 The checked-in D1 ID is a local-development placeholder. You do **not** need to create a Cloudflare account or remote database to run the local prototype.
 
@@ -74,6 +75,7 @@ Cloudflare free quotas and product terms can change. This project does not enabl
 - All API routes except `/api/health` require a bearer token.
 - The browser stores the token only in session storage.
 - Device pairing and one-shot heartbeat are implemented; continuous task execution, file access, printer control, code changes, and external side effects are not implemented in this prototype.
+- For databases created before device pairing, run `npm run db:migrate:local` once. For an existing remote D1 database, run `npm run db:migrate:remote` once. Fresh databases initialized from the updated `schema.sql` already include the column and do not need the migration.
 - Do not expose an unauthenticated deployment to the public internet.
 - Physical fabrication and simulation jobs must require explicit approval and report verifiable results.
 
