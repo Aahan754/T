@@ -131,6 +131,67 @@
     }
     out.push("endsolid t_jarvis_cad");download("t-cad-model.stl",out.join("\n"),"model/stl");
   }
+  function freecadMacro() {
+    if (!state.parts.length) { alert("Add at least one part before exporting a FreeCAD macro."); return; }
+    const parts = state.parts.map(p => ({
+      id: p.id, name: p.name, type: p.type, width: p.width, depth: p.depth, height: p.height,
+      x: p.x, y: p.y, z: p.z, rx: p.rx, ry: p.ry, rz: p.rz
+    }));
+    const encoded = JSON.stringify(JSON.stringify(parts));
+    const macro = [
+      "# T JARVIS — FreeCAD native export macro",
+      "# Opens native PartDesign-compatible solid features and exports FCStd, STEP and STL.",
+      "import json, os",
+      "import FreeCAD as App",
+      "import FreeCADGui as Gui",
+      "import Part, Mesh",
+      "from FreeCAD import Vector, Matrix, Placement, Rotation",
+      "try:",
+      "    from PySide6.QtWidgets import QFileDialog",
+      "except ImportError:",
+      "    from PySide.QtGui import QFileDialog",
+      "parts = json.loads(" + encoded + ")",
+      "folder = QFileDialog.getExistingDirectory(Gui.getMainWindow(), 'Choose output folder for JARVIS CAD exports')",
+      "if folder:",
+      "    doc = App.newDocument('JarvisCAD')",
+      "    features = []",
+      "    for p in parts:",
+      "        w, d, h = float(p['width']), float(p['depth']), float(p['height'])",
+      "        if p['type'] == 'box':",
+      "            shape = Part.makeBox(w, d, h, Vector(-w/2, -d/2, -h/2))",
+      "        elif p['type'] == 'cylinder':",
+      "            shape = Part.makeCylinder(d/2, h, Vector(0, 0, -h/2))",
+      "            scale = Matrix(); scale.A11 = w/d",
+      "            shape = shape.transformGeometry(scale)",
+      "        elif p['type'] == 'sphere':",
+      "            shape = Part.makeSphere(h/2)",
+      "            scale = Matrix(); scale.A11 = w/h; scale.A22 = d/h",
+      "            shape = shape.transformGeometry(scale)",
+      "        else:",
+      "            raise ValueError('Unsupported primitive: ' + str(p['type']))",
+      "        rx = Rotation(Vector(1, 0, 0), float(p['rx']))",
+      "        ry = Rotation(Vector(0, 1, 0), float(p['ry']))",
+      "        rz = Rotation(Vector(0, 0, 1), float(p['rz']))",
+      "        shape.Placement = Placement(Vector(float(p['x']), float(p['y']), float(p['z'])), rx.multiply(ry).multiply(rz))",
+      "        obj = doc.addObject('Part::Feature', 'Part_' + str(len(features) + 1))",
+      "        obj.Label = str(p['name'])[:48]",
+      "        obj.Shape = shape",
+      "        features.append(obj)",
+      "    doc.recompute()",
+      "    base = os.path.join(folder, 'jarvis-cad-model')",
+      "    doc.saveAs(base + '.FCStd')",
+      "    Part.export(features, base + '.step')",
+      "    Mesh.export(features, base + '.stl')",
+      "    Gui.activeDocument().activeView().viewAxonometric()",
+      "    Gui.activeDocument().activeView().fitAll()",
+      "    App.Console.PrintMessage('JARVIS CAD export complete: FCStd, STEP and STL\\n')",
+      "else:",
+      "    App.Console.PrintMessage('JARVIS CAD export cancelled.\\n')",
+      ""
+    ].join("\n");
+    download("jarvis-freecad-export.FCMacro", macro, "text/plain");
+    status("FreeCAD macro exported · run it in FreeCAD for native FCStd / STEP / STL");
+  }
   function save() {
     const data={format:"t-jarvis-cad",version:1,units:"mm",parts:state.parts};
     const text=JSON.stringify(data,null,2);download("t-cad-project.json",text,"application/json");
@@ -164,6 +225,7 @@
     p.name=String(e.target.value).replace(/[<>&"']/g,"").slice(0,48)||"Part";tree();status("Modified · unsaved changes");
   });
   $("#cad-export-scad").addEventListener("click",scad);
+  $("#cad-export-freecad").addEventListener("click",freecadMacro);
   $("#cad-export-stl").addEventListener("click",stl);
   $("#cad-save").addEventListener("click",save);
   $("#cad-open").addEventListener("click",()=>$("#cad-file").click());
