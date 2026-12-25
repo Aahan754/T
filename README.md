@@ -38,12 +38,13 @@ Requirements: Node.js 20+ and npm.
 1. Install dependencies: `npm install`
 2. Create a D1 database: `npx wrangler d1 create t-jarvis`
 3. Copy the returned database ID into `wrangler.toml`.
-4. Initialize the schema: `npm run db:local`
-5. Create a local API token: `npm run token` (or set `JARVIS_API_TOKEN` yourself).
-6. Start the app: `npm run dev`
-7. Open the local URL printed by Wrangler.
+4. Copy `.dev.vars.example` to `.dev.vars`.
+5. Generate a token with `npm run token`, then paste it into `.dev.vars` as `JARVIS_API_TOKEN=...`.
+6. Initialize the schema: `npm run db:local`.
+7. Start the app: `npm run dev`.
+8. Open the local URL printed by Wrangler and paste the same token into Settings.
 
-For deployed use, configure the same D1 binding and set `JARVIS_API_TOKEN` as a Worker secret. Do not commit real tokens.
+For deployed use, replace the local placeholder database ID with the real D1 ID, apply the schema remotely with `npm run db:remote`, and set `JARVIS_API_TOKEN` using `npx wrangler secret put JARVIS_API_TOKEN`. Never commit real tokens or `.dev.vars`.
 
 ## Security notes
 
