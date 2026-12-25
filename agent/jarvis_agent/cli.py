@@ -8,16 +8,19 @@ import sys
 
 from . import __version__
 from .inventory import discover_tools
+from .cloud import send_heartbeat
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="jarvis-agent",
-        description="Inspect this computer's engineering-tool availability (read-only).",
+        description="Inspect local engineering tools or send a one-shot device heartbeat.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
     doctor = subparsers.add_parser("doctor", help="List detected engineering applications.")
     doctor.add_argument("--json", action="store_true", dest="as_json", help="Print machine-readable JSON.")
+    heartbeat = subparsers.add_parser("heartbeat", help="Report this device as online.")
+    heartbeat.add_argument("--timeout", type=float, default=10.0, help="Network timeout in seconds (1–60).")
     return parser
 
 
@@ -47,6 +50,14 @@ def main(argv: list[str] | None = None) -> int:
                 detail = tool["detection"]["value"] if tool["detection"] else ""
                 print(f"{state:9} {tool['label']:<20} {detail}")
             print("No applications were launched and no files were changed.")
+        return 0
+    if args.command == "heartbeat":
+        try:
+            result = send_heartbeat(timeout=args.timeout)
+        except (ValueError, RuntimeError) as error:
+            print(f"Heartbeat failed: {error}", file=sys.stderr)
+            return 1
+        print(f"Heartbeat accepted for device {result.get('device_id', 'unknown')}.")
         return 0
     return 2
 
