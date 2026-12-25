@@ -10,6 +10,13 @@ interface Env {
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const MAX_BODY_BYTES = 16_384;
 
+class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
 }
@@ -35,10 +42,10 @@ function authorized(request: Request, env: Env): boolean {
 
 async function body(request: Request): Promise<unknown> {
   const length = Number(request.headers.get("content-length") || 0);
-  if (length > MAX_BODY_BYTES) throw new Error("Request body too large");
+  if (length > MAX_BODY_BYTES) throw new ApiError("Request body too large", 413);
   const raw = await request.text();
-  if (raw.length > MAX_BODY_BYTES) throw new Error("Request body too large");
-  try { return JSON.parse(raw); } catch { throw new Error("Invalid JSON body"); }
+  if (raw.length > MAX_BODY_BYTES) throw new ApiError("Request body too large", 413);
+  try { return JSON.parse(raw); } catch { throw new ApiError("Invalid JSON body", 400); }
 }
 
 async function audit(env: Env, type: string, entityId: string | null, detail = ""): Promise<void> {
@@ -53,7 +60,8 @@ async function api(request: Request, env: Env): Promise<Response> {
   const method = request.method;
 
   if (path === "/api/health" && method === "GET") {
-    return json({ ok: true, service: "T", version: "0.1.0", time: now() });
+    await env.DB.prepare("SELECT 1 AS ok").first();
+    return json({ ok: true, service: "T", version: "0.1.0", database: "connected", time: now() });
   }
   if (!authorized(request, env)) return json({ error: "Unauthorized. Add your API token in Settings." }, 401);
 
@@ -168,9 +176,9 @@ export default {
       if (url.pathname.startsWith("/api/")) return await api(request, env);
       return env.ASSETS.fetch(request);
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Unexpected server error";
-      const status = message === "Request body too large" ? 413 : 400;
-      return json({ error: message }, status);
+      if (error instanceof ApiError) return json({ error: error.message }, error.status);
+      // Do not expose database/provider internals to the browser.
+      return json({ error: "Internal server error. Check the Worker logs." }, 500);
     }
   }
 };
