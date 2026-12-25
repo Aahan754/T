@@ -49,8 +49,8 @@
     host.innerHTML =
       '<div class="cad-field-group"><h4>IDENTITY</h4><label class="cad-field full">Part name<input type="text" data-cad-name maxlength="48" value="'+esc(p.name)+'"></label></div>'+
       '<div class="cad-field-group"><h4>SIZE / MM</h4><div class="cad-field-grid">'+
-      input(p.type==="box"?"Width X":"Diameter X","width",p.width,"0.5",.5,10000)+
-      input(p.type==="box"?"Depth Y":"Diameter Y","depth",p.depth,"0.5",.5,10000)+
+      input(p.type==="box"?"Width X":p.type==="extruded_circle"?"Diameter":"Diameter X","width",p.width,"0.5",.5,10000)+
+      (p.type==="extruded_circle"?"":input(p.type==="box"?"Depth Y":"Diameter Y","depth",p.depth,"0.5",.5,10000))+
       input("Height Z","height",p.height,"0.5",.5,10000)+
       (p.type==="sphere"?"":input("Segments","segments",p.segments,"1",8,128))+'</div></div>'+
       '<div class="cad-field-group"><h4>POSITION / MM</h4><div class="cad-field-grid">'+
@@ -231,6 +231,7 @@
       const q={id:typeof p.id==="string"&&p.id.length<=80?p.id:nextPartId(),type:p.type,name:String(p.name||"Part").slice(0,48)};
       for(const k of ["width","depth","height"]){q[k]=Number(p[k]);if(!Number.isFinite(q[k])||q[k]<.5||q[k]>10000)throw new Error("Invalid part dimension.");}
       for(const k of ["x","y","z","rx","ry","rz"]){q[k]=Number(p[k]||0);if(!Number.isFinite(q[k])||Math.abs(q[k])>100000)throw new Error("Invalid part transform.");}
+      if(q.type==="extruded_circle")q.depth=q.width;
       q.segments=Math.max(8,Math.min(128,Math.round(Number(p.segments)||32)));return q;
     });
     const ids = new Set(); for (const p of clean) { if (ids.has(p.id)) p.id = nextPartId(); ids.add(p.id); } state.parts=clean;state.selected=clean[0]?.id||null;tree();properties();draw();status("Project loaded · "+clean.length+" parts");
@@ -244,7 +245,9 @@
     const p=part(),key=e.target.dataset.cadProp;if(!p||!key)return;
     const n=Number(e.target.value),min=key==="segments"?8:["width","depth","height"].includes(key)?.5:-100000,max=key==="segments"?128:["width","depth","height"].includes(key)?10000:100000;
     if(!Number.isFinite(n)||n<min||n>max){properties();return;}
-    p[key]=key==="segments"?Math.round(n):n;properties();tree();draw();status("Modified · unsaved changes");
+    p[key]=key==="segments"?Math.round(n):n;
+    if(p.type==="extruded_circle"&&key==="width")p.depth=p.width;
+    properties();tree();draw();status("Modified · unsaved changes");
   });
   $("#cad-properties-content").addEventListener("input",e=>{
     if(!e.target.matches("[data-cad-name]"))return;const p=part();if(!p)return;
