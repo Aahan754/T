@@ -17,7 +17,7 @@ A task that needs a local computer must remain queued or become `waiting_for_dev
 
 | Domain | Candidate tools | Execution location |
 |---|---|---|
-| PCB/electronics | KiCad, ngspice | Local agent |
+| PCB/electronics | KiCad ERC/DRC (implemented), ngspice | Local agent |
 | Mechanical CAD | FreeCAD; task-specific CAD plugins | Local agent |
 | CFD | OpenFOAM, ParaView | Suitable local workstation |
 | Structural simulation | CalculiX, Elmer FEM | Suitable local workstation |
