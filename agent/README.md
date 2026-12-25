@@ -45,6 +45,20 @@ jarvis-agent watch
 
 For local Wrangler development, the URL can be `http://127.0.0.1:8787`. Remote origins must use HTTPS. The CLI reads the token from the environment rather than a command-line argument, avoiding shell-history and process-list exposure. `heartbeat` sends once; `watch` sends every 45 seconds by default and stops with Ctrl+C. It is a foreground process, not a background service or launch-at-login daemon. Keychain storage, task dispatch and tool execution are not implemented yet. If a token is lost, register a new device rather than attempting to recover the original secret.
 
+## KiCad schematic and board checks
+
+The local agent can run KiCad's built-in schematic electrical-rule check (ERC) and PCB design-rule check (DRC). These commands are explicit local actions:
+
+```sh
+mkdir -p reports
+jarvis-agent kicad erc --project ./hardware/controller.kicad_sch --report ./reports/controller-erc.json
+jarvis-agent kicad drc --project ./hardware/controller.kicad_pcb --report ./reports/controller-drc.json
+```
+
+Use your actual project paths. The report directory must already exist, and the report file must be new; the agent refuses to overwrite an existing report. It invokes only the fixed KiCad CLI subcommands with argument arrays (no shell), applies a timeout, and does not pass board-save or zone-refill options. The source schematic/board is not intentionally modified. Inspect the report and resolve findings in KiCad; a successful command is not proof that a board is safe or ready to manufacture.
+
+The KiCad CLI syntax follows the official [KiCad command-line documentation](https://docs.kicad.org/master/en/cli/cli.html).
+
 ## What it detects
 
 - PCB: KiCad CLI
