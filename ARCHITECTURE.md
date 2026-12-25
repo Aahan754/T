@@ -22,7 +22,7 @@ A task that needs a local computer must remain queued or become `waiting_for_dev
 | CFD | OpenFOAM, ParaView | Suitable local workstation |
 | Structural simulation | CalculiX, Elmer FEM | Suitable local workstation |
 | Fabrication | Creality-compatible bridge and slicer | Local agent; explicit confirmation |
-| Chemistry | RDKit, Cantera, DWSIM | Virtual analysis only |
+| Chemistry | RDKit molecular descriptors (implemented), Cantera, DWSIM | Virtual analysis only |
 | Documentation | BOM, wiring, test and simulation reports | Cloud + local artifacts |
 
 The exact Creality connection method depends on the printer model and firmware. No printer control is enabled in this prototype.
