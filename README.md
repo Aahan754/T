@@ -14,6 +14,19 @@ The first vertical slice provides:
 
 The prototype does **not** claim to execute CAD, CFD, PCB design, chemistry experiments, or printer jobs yet. Those require local, task-specific adapters and approval gates.
 
+## Local engineering agent
+
+The initial local agent is a separate Python package in `agent/`. It currently performs a read-only inventory of installed engineering tools:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ./agent
+jarvis-agent doctor
+```
+
+It detects candidate installations for KiCad, FreeCAD, OpenSCAD, OpenFOAM, ParaView, ngspice, CalculiX, Elmer FEM, Creality Print, OrcaSlicer, Cura, RDKit, Cantera, DWSIM and Avogadro. Detection does not prove an application works; the agent does not launch tools, change files, connect to the cloud or control hardware. See [agent/README.md](agent/README.md).
+
 ## Architecture
 
 ```text
