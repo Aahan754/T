@@ -10,7 +10,9 @@
   const defaults = {
     box: { width: 40, depth: 30, height: 20 },
     cylinder: { width: 30, depth: 30, height: 25 },
-    sphere: { width: 30, depth: 30, height: 30 }
+    sphere: { width: 30, depth: 30, height: 30 },
+    extruded_rectangle: { width: 40, depth: 30, height: 20 },
+    extruded_circle: { width: 30, depth: 30, height: 20 }
   };
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c]);
   const part = () => state.parts.find(p => p.id === state.selected) || null;
@@ -63,11 +65,11 @@
   }
   function mesh(p) {
     const v=[],f=[],V=(x,y,z)=>(v.push([x,y,z]),v.length-1),T=(a,b,c)=>f.push([a,b,c]);
-    if(p.type==="box"){
+    if(p.type==="box" || p.type==="extruded_rectangle"){
       const x=p.width/2,y=p.depth/2,z=p.height/2;
       const q=[V(-x,-y,-z),V(x,-y,-z),V(x,y,-z),V(-x,y,-z),V(-x,-y,z),V(x,-y,z),V(x,y,z),V(-x,y,z)];
       [[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]].forEach(t=>T(q[t[0]],q[t[1]],q[t[2]]));
-    } else if(p.type==="cylinder"){
+    } else if(p.type==="cylinder" || p.type==="extruded_circle"){
       const n=Math.max(8,Math.min(128,Math.round(p.segments||32))),r=p.width/2,s=p.depth/2,z=p.height/2,lo=[],hi=[];
       for(let i=0;i<n;i++){const a=i*2*Math.PI/n;lo.push(V(Math.cos(a)*r,Math.sin(a)*s,-z));hi.push(V(Math.cos(a)*r,Math.sin(a)*s,z));}
       const cb=V(0,0,-z),ct=V(0,0,z);
@@ -114,8 +116,8 @@
   function scad() {
     const out=["// T JARVIS CAD export","// Units: millimeters","$fn = 48;",""];
     for(const p of state.parts){
-      const shape=p.type==="box"?"cube(["+[p.width,p.depth,p.height].join(", ")+ "], center=true);":
-        p.type==="cylinder"?"scale(["+(p.width/p.depth).toFixed(6)+", 1, 1]) cylinder(h="+p.height+", d="+p.depth+", center=true);":
+      const shape=(p.type==="box" || p.type==="extruded_rectangle")?"cube(["+[p.width,p.depth,p.height].join(", ")+ "], center=true);":
+        (p.type==="cylinder" || p.type==="extruded_circle")?"scale(["+(p.width/p.depth).toFixed(6)+", 1, 1]) cylinder(h="+p.height+", d="+p.depth+", center=true);":
         "scale(["+(p.width/p.height).toFixed(6)+", "+(p.depth/p.height).toFixed(6)+", 1]) sphere(d="+p.height+");";
       out.push("// "+p.name,"translate(["+[p.x,p.y,p.z].join(", ")+"]) rotate(["+[p.rx,p.ry,p.rz].join(", ")+"]) { "+shape+" }","");
     }
@@ -144,7 +146,7 @@
       "import json, os",
       "import FreeCAD as App",
       "import FreeCADGui as Gui",
-      "import Part, Mesh",
+      "import Part, Mesh, Sketcher",
       "from FreeCAD import Vector, Matrix, Placement, Rotation",
       "try:",
       "    from PySide6.QtWidgets import QFileDialog",
@@ -157,7 +159,27 @@
       "    features = []",
       "    for p in parts:",
       "        w, d, h = float(p['width']), float(p['depth']), float(p['height'])",
-      "        if p['type'] == 'box':",
+      "        if p['type'] == 'extruded_rectangle' or p['type'] == 'extruded_circle':",
+      "            sketch = doc.addObject('Sketcher::SketchObject', 'Sketch_' + str(len(features) + 1))",
+      "            sketch.Label = str(p['name'])[:40] + ' profile'",
+      "            if p['type'] == 'extruded_rectangle':",
+      "                points = [Vector(-w/2, -d/2, 0), Vector(w/2, -d/2, 0), Vector(w/2, d/2, 0), Vector(-w/2, d/2, 0)]",
+      "                for i in range(4): sketch.addGeometry(Part.LineSegment(points[i], points[(i + 1) % 4]), False)",
+      "            else:",
+      "                sketch.addGeometry(Part.Circle(Vector(0, 0, 0), Vector(0, 0, 1), w/2), False)",
+      "            rx = Rotation(Vector(1, 0, 0), float(p['rx']))",
+      "            ry = Rotation(Vector(0, 1, 0), float(p['ry']))",
+      "            rz = Rotation(Vector(0, 0, 1), float(p['rz']))",
+      "            sketch.Placement = Placement(Vector(float(p['x']), float(p['y']), float(p['z']) - h/2), rx.multiply(ry).multiply(rz))",
+      "            obj = doc.addObject('Part::Extrusion', 'Extrusion_' + str(len(features) + 1))",
+      "            obj.Label = str(p['name'])[:48]",
+      "            obj.Base = sketch",
+      "            obj.Dir = Vector(0, 0, h)",
+      "            obj.Solid = True",
+      "            sketch.Visibility = False",
+      "            features.append(obj)",
+      "            continue",
+      "        elif p['type'] == 'box':",
       "            shape = Part.makeBox(w, d, h, Vector(-w/2, -d/2, -h/2))",
       "        elif p['type'] == 'cylinder':",
       "            shape = Part.makeCylinder(d/2, h, Vector(0, 0, -h/2))",
