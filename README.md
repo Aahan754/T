@@ -8,7 +8,7 @@ The first vertical slice provides:
 - A responsive dashboard served by a Cloudflare Worker.
 - Authenticated task creation, listing, and status updates.
 - Persistent task and reminder records in Cloudflare D1.
-- Device registration and heartbeat/status records.
+- Device registration with one-time per-device pairing tokens and authenticated local-agent heartbeats.
 - Reminder scheduling data (cloud scheduler integration is a later milestone).
 - Explicit boundaries between cloud work and work that requires an online local device.
 
@@ -73,7 +73,7 @@ Cloudflare free quotas and product terms can change. This project does not enabl
 
 - All API routes except `/api/health` require a bearer token.
 - The browser stores the token only in session storage.
-- Device actions, file access, printer control, code changes, and external side effects are not implemented in this prototype.
+- Device pairing and one-shot heartbeat are implemented; continuous task execution, file access, printer control, code changes, and external side effects are not implemented in this prototype.
 - Do not expose an unauthenticated deployment to the public internet.
 - Physical fabrication and simulation jobs must require explicit approval and report verifiable results.
 
