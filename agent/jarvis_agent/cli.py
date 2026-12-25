@@ -11,6 +11,7 @@ from . import __version__
 from .inventory import discover_tools
 from .cloud import send_heartbeat
 from .kicad import run_rule_check
+from .chemistry import calculate_descriptors
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -32,6 +33,10 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("--project", required=True, help="Input .kicad_sch or .kicad_pcb file.")
         command.add_argument("--report", required=True, help="New JSON report path; existing files are never overwritten.")
         command.add_argument("--timeout", type=float, default=120.0, help="Maximum runtime in seconds (1–600).")
+    chemistry = subparsers.add_parser("chemistry", help="Compute non-reactive molecular descriptors.")
+    chemistry_commands = chemistry.add_subparsers(dest="chemistry_command", required=True)
+    describe = chemistry_commands.add_parser("describe", help="Calculate basic RDKit descriptors for a supplied structure.")
+    describe.add_argument("--smiles", required=True, help="Molecular structure in SMILES notation.")
     return parser
 
 
@@ -97,6 +102,14 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(json.dumps(result, indent=2))
         return 0 if result["status"] == "completed" else 1
+    if args.command == "chemistry" and args.chemistry_command == "describe":
+        try:
+            result = calculate_descriptors(args.smiles)
+        except (ValueError, RuntimeError) as error:
+            print(f"Chemistry analysis failed: {error}", file=sys.stderr)
+            return 1
+        print(json.dumps(result, indent=2))
+        return 0
     return 2
 
 
