@@ -57,6 +57,6 @@ Detection is best-effort and depends on PATH, application bundle names and Pytho
 
 ## Current safety boundary
 
-Version 0.1 is **read-only inventory only**. It does not launch applications, execute shell commands, modify project files, connect to Cloudflare, access credentials, control a printer, or run laboratory equipment. It does not claim that a detected tool has been functionally tested.
+The agent provides read-only tool inventory plus an explicit one-shot heartbeat to the JARVIS API. The heartbeat is its only cloud action. It does not launch applications, execute shell commands, modify project files, access local credentials, control a printer, or run laboratory equipment. It does not claim that a detected tool has been functionally tested.
 
 Future execution adapters must use task-specific argument schemas, restricted working directories, explicit approval for changes and physical actions, timeouts, audit records, and verifiable output checks. Do not add arbitrary shell execution or autonomous printer/lab operation.
