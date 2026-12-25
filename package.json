@@ -11,7 +11,9 @@
     "test:watch": "vitest",
     "db:local": "wrangler d1 execute t-jarvis --local --file=./schema.sql",
     "db:remote": "wrangler d1 execute t-jarvis --remote --file=./schema.sql",
-    "token": "node scripts/generate-token.mjs"
+    "token": "node scripts/generate-token.mjs",
+    "db:migrate:local": "wrangler d1 execute t-jarvis --local --file=./migrations/0002_device_agent_tokens.sql",
+    "db:migrate:remote": "wrangler d1 execute t-jarvis --remote --file=./migrations/0002_device_agent_tokens.sql"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20241230.0",

@@ -5,19 +5,25 @@ import argparse
 import json
 import platform
 import sys
+import time
 
 from . import __version__
 from .inventory import discover_tools
+from .cloud import send_heartbeat
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="jarvis-agent",
-        description="Inspect this computer's engineering-tool availability (read-only).",
+        description="Inspect local engineering tools or keep this device connected to JARVIS.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
     doctor = subparsers.add_parser("doctor", help="List detected engineering applications.")
     doctor.add_argument("--json", action="store_true", dest="as_json", help="Print machine-readable JSON.")
+    heartbeat = subparsers.add_parser("heartbeat", help="Send one device heartbeat.")
+    heartbeat.add_argument("--timeout", type=float, default=10.0, help="Network timeout in seconds (1–60).")
+    watch = subparsers.add_parser("watch", help="Keep this device online while this command runs.")
+    watch.add_argument("--interval", type=float, default=45.0, help="Heartbeat interval in seconds (15–300).")
     return parser
 
 
@@ -48,6 +54,33 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{state:9} {tool['label']:<20} {detail}")
             print("No applications were launched and no files were changed.")
         return 0
+    if args.command == "heartbeat":
+        try:
+            result = send_heartbeat(timeout=args.timeout)
+        except (ValueError, RuntimeError) as error:
+            print(f"Heartbeat failed: {error}", file=sys.stderr)
+            return 1
+        print(f"Heartbeat accepted for device {result.get('device_id', 'unknown')}.")
+        return 0
+    if args.command == "watch":
+        if not 15 <= args.interval <= 300:
+            print("Heartbeat interval must be between 15 and 300 seconds.", file=sys.stderr)
+            return 1
+        try:
+            result = send_heartbeat()
+            print(f"Device {result.get('device_id', 'unknown')} is online. Heartbeat every {args.interval:g}s; press Ctrl+C to stop.")
+            while True:
+                time.sleep(args.interval)
+                try:
+                    send_heartbeat()
+                except (ValueError, RuntimeError) as error:
+                    print(f"Heartbeat retry: {error}", file=sys.stderr)
+        except (ValueError, RuntimeError) as error:
+            print(f"Could not start device heartbeat: {error}", file=sys.stderr)
+            return 1
+        except KeyboardInterrupt:
+            print("JARVIS device heartbeat stopped.")
+            return 0
     return 2
 
 

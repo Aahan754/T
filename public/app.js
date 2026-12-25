@@ -116,8 +116,20 @@ $("#device-form").addEventListener("submit", async (event) => {
   const form = new FormData(event.currentTarget);
   const submit = $("#create-device-submit"); submit.disabled = true;
   try {
-    await api("/api/devices", { method:"POST", body:JSON.stringify({ name:form.get("name"), platform:form.get("platform"), capabilities:[] })});
+    const created = await api("/api/devices", { method:"POST", body:JSON.stringify({ name:form.get("name"), platform:form.get("platform"), capabilities:[] })});
     event.currentTarget.reset(); $("#device-dialog").close(); await refresh();
+    if (created.agent_token) {
+      const commands = [
+        'export JARVIS_API_URL="' + window.location.origin + '"',
+        'export JARVIS_AGENT_TOKEN="' + created.agent_token + '"',
+        'jarvis-agent heartbeat',
+        'jarvis-agent watch'
+      ].join(String.fromCharCode(10));
+      window.prompt(
+        "Copy these one-time commands into the Mac terminal. The pairing token will not be shown again.",
+        commands
+      );
+    }
   } catch (error) { alert(error.message); } finally { submit.disabled = false; }
 });
 $("#task-list").addEventListener("change", async (event) => {

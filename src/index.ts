@@ -29,6 +29,26 @@ function now(): string {
   return new Date().toISOString();
 }
 
+function createAgentToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function tokenHash(token: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function authorizedAgent(request: Request, env: Env): Promise<string | null> {
+  const supplied = request.headers.get("authorization") || "";
+  const token = supplied.startsWith("Bearer ") ? supplied.slice(7) : "";
+  if (token.length < 40 || token.length > 100) return null;
+  const hash = await tokenHash(token);
+  const device = await env.DB.prepare("SELECT id FROM devices WHERE agent_token_hash=?")
+    .bind(hash).first<{ id: string }>();
+  return device?.id ?? null;
+}
+
 function authorized(request: Request, env: Env): boolean {
   const supplied = request.headers.get("authorization") || "";
   const expected = env.JARVIS_API_TOKEN || "";
@@ -63,6 +83,18 @@ async function api(request: Request, env: Env): Promise<Response> {
     await env.DB.prepare("SELECT 1 AS ok").first();
     return json({ ok: true, service: "T", version: "0.1.0", database: "connected", time: now() });
   }
+
+  // Local agents authenticate with a per-device token, never the dashboard's master token.
+  if (path === "/api/agent/heartbeat" && method === "POST") {
+    const deviceId = await authorizedAgent(request, env);
+    if (!deviceId) return json({ error: "Invalid device pairing token." }, 401);
+    const seenAt = now();
+    const result = await env.DB.prepare("UPDATE devices SET status='online',last_seen=? WHERE id=?")
+      .bind(seenAt, deviceId).run();
+    if (!result.meta.changes) return json({ error: "Device is no longer registered." }, 401);
+    return json({ ok: true, device_id: deviceId, last_seen: seenAt });
+  }
+
   if (!authorized(request, env)) return json({ error: "Unauthorized. Add your API token in Settings." }, 401);
 
   if (path === "/api/tasks" && method === "GET") {
@@ -144,14 +176,20 @@ async function api(request: Request, env: Env): Promise<Response> {
     if (!name || !platform) return json({ error: "Device name and platform are required." }, 400);
     const deviceId = id();
     const createdAt = now();
+    const agentToken = createAgentToken();
+    const agentTokenHash = await tokenHash(agentToken);
     const capabilities = Array.isArray(input.capabilities)
       ? input.capabilities.filter((x): x is string => typeof x === "string" && x.length <= 40).slice(0, 20)
       : [];
     await env.DB.prepare(
-      "INSERT INTO devices (id,name,platform,status,last_seen,capabilities_json,created_at) VALUES (?,?,?,'offline',NULL,?,?)"
-    ).bind(deviceId, name, platform, JSON.stringify(capabilities), createdAt).run();
+      "INSERT INTO devices (id,name,platform,status,last_seen,capabilities_json,created_at,agent_token_hash) VALUES (?,?,?,'offline',NULL,?,?,?)"
+    ).bind(deviceId, name, platform, JSON.stringify(capabilities), createdAt, agentTokenHash).run();
     await audit(env, "device.registered", deviceId, platform);
-    return json({ device: { id: deviceId, name, platform, status: "offline", last_seen: null, capabilities } }, 201);
+    // The raw token is returned once. Only its SHA-256 hash is persisted.
+    return json({
+      device: { id: deviceId, name, platform, status: "offline", last_seen: null, capabilities },
+      agent_token: agentToken
+    }, 201);
   }
 
   const heartbeatMatch = path.match(/^\/api\/devices\/([a-f0-9-]+)\/heartbeat$/i);

@@ -30,6 +30,21 @@ You can also run it without installing the console command:
 PYTHONPATH=agent python3 -m jarvis_agent doctor --json
 ```
 
+## Pair this device with JARVIS
+
+1. In the dashboard, open **Devices → Register device**. The dashboard displays a one-time pairing token; copy it immediately. The server stores only its SHA-256 hash.
+2. In the terminal on the Mac, set the Worker origin and token in the current shell:
+
+```sh
+export JARVIS_API_URL="https://YOUR-WORKER-ORIGIN"
+export JARVIS_AGENT_TOKEN="PASTE_THE_ONE_TIME_TOKEN"
+jarvis-agent heartbeat
+# Keep the Mac marked online while this foreground process is running:
+jarvis-agent watch
+```
+
+For local Wrangler development, the URL can be `http://127.0.0.1:8787`. Remote origins must use HTTPS. The CLI reads the token from the environment rather than a command-line argument, avoiding shell-history and process-list exposure. `heartbeat` sends once; `watch` sends every 45 seconds by default and stops with Ctrl+C. It is a foreground process, not a background service or launch-at-login daemon. Keychain storage, task dispatch and tool execution are not implemented yet. If a token is lost, register a new device rather than attempting to recover the original secret.
+
 ## What it detects
 
 - PCB: KiCad CLI
@@ -44,6 +59,6 @@ Detection is best-effort and depends on PATH, application bundle names and Pytho
 
 ## Current safety boundary
 
-Version 0.1 is **read-only inventory only**. It does not launch applications, execute shell commands, modify project files, connect to Cloudflare, access credentials, control a printer, or run laboratory equipment. It does not claim that a detected tool has been functionally tested.
+The agent provides read-only tool inventory plus authenticated heartbeats to the JARVIS API. Heartbeat is its only cloud action, whether sent once or repeated by the foreground watch command. It does not launch applications, execute shell commands, modify project files, access local credentials, control a printer, or run laboratory equipment. It does not claim that a detected tool has been functionally tested.
 
 Future execution adapters must use task-specific argument schemas, restricted working directories, explicit approval for changes and physical actions, timeouts, audit records, and verifiable output checks. Do not add arbitrary shell execution or autonomous printer/lab operation.

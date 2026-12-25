@@ -9,16 +9,20 @@
 - Request bodies are size-limited and validated server-side.
 - SQL uses prepared statements/bindings.
 - Audit events record task, reminder and device mutations without recording bearer tokens.
+- Each registered device receives a cryptographically random 256-bit pairing token; only its SHA-256 hash is stored.
+- The raw device token is returned once at registration and is not included in device-list responses.
+- Local-agent heartbeat uses the per-device token and cannot use the dashboard's master API token.
 
 ## Not implemented yet
 
-- Per-device cryptographic identity and token rotation.
+- Device-token rotation and revocation UI.
 - Role-based authorization and approval workflow.
 - Rate limiting and abuse monitoring.
 - End-to-end encryption for future local-agent traffic.
 - Fine-grained file/app permissions.
+- Continuous local-agent service, task dispatch and engineering-tool execution.
 
-Do not connect a local device agent or expose this prototype publicly until these controls are implemented. Keep the deployment private and use a strong random token.
+Device heartbeat is the only enabled local-agent network action. Do not enable tool execution or expose this prototype publicly until the remaining authorization, rate-limit, revocation and file/app permission controls are implemented. Keep the deployment private and use a strong random dashboard token.
 
 ## Human approval required
 

@@ -8,7 +8,7 @@ The first vertical slice provides:
 - A responsive dashboard served by a Cloudflare Worker.
 - Authenticated task creation, listing, and status updates.
 - Persistent task and reminder records in Cloudflare D1.
-- Device registration and heartbeat/status records.
+- Device registration with one-time per-device pairing tokens and authenticated local-agent heartbeats.
 - Reminder scheduling data (cloud scheduler integration is a later milestone).
 - Explicit boundaries between cloud work and work that requires an online local device.
 
@@ -25,7 +25,7 @@ python -m pip install -e ./agent
 jarvis-agent doctor
 ```
 
-It detects candidate installations for KiCad, FreeCAD, OpenSCAD, OpenFOAM, ParaView, ngspice, CalculiX, Elmer FEM, Creality Print, OrcaSlicer, Cura, RDKit, Cantera, DWSIM and Avogadro. Detection does not prove an application works; the agent does not launch tools, change files, connect to the cloud or control hardware. See [agent/README.md](agent/README.md).
+It detects candidate installations for KiCad, FreeCAD, OpenSCAD, OpenFOAM, ParaView, ngspice, CalculiX, Elmer FEM, Creality Print, OrcaSlicer, Cura, RDKit, Cantera, DWSIM and Avogadro. Detection does not prove an application works. The agent can also send an authenticated heartbeat using a per-device pairing token and keep the device online with a foreground watch process; it still does not launch tools, change files, dispatch jobs or control hardware. See [agent/README.md](agent/README.md) for pairing instructions.
 
 ## Architecture
 
@@ -53,8 +53,10 @@ Requirements: Node.js 20+ and npm.
 3. Copy `.dev.vars.example` to `.dev.vars`.
 4. Generate a token with `npm run token`, then paste it into `.dev.vars` as `JARVIS_API_TOKEN=...`.
 5. Initialize the local D1 database: `npm run db:local`.
-6. Start the app: `npm run dev`.
-7. Open the local URL printed by Wrangler and paste the same token into Settings.
+6. Apply the device-pairing migration: `npm run db:migrate:local` (run once per database, including fresh local databases).
+7. Start the app: `npm run dev`.
+8. Open the local URL printed by Wrangler and paste the same token into Settings.
+9. Open **Devices → Register device** to create a device-specific pairing token. Copy the one-time terminal commands shown by the dashboard and run them in the Mac terminal after installing the local agent.
 
 The checked-in D1 ID is a local-development placeholder. You do **not** need to create a Cloudflare account or remote database to run the local prototype.
 
@@ -64,8 +66,9 @@ The checked-in D1 ID is a local-development placeholder. You do **not** need to 
 2. Create a D1 database: `npx wrangler d1 create t-jarvis`.
 3. Replace the placeholder `database_id` in `wrangler.toml` with the ID returned by Wrangler.
 4. Apply the schema: `npm run db:remote`.
-5. Set the production token: `npx wrangler secret put JARVIS_API_TOKEN`.
-6. Deploy: `npm run deploy`.
+5. Apply the device-pairing migration: `npm run db:migrate:remote` (once per database).
+6. Set the production token: `npx wrangler secret put JARVIS_API_TOKEN`.
+7. Deploy: `npm run deploy`.
 
 Cloudflare free quotas and product terms can change. This project does not enable paid fallbacks or automatic plan upgrades. Check current account limits before deploying.
 
@@ -73,7 +76,8 @@ Cloudflare free quotas and product terms can change. This project does not enabl
 
 - All API routes except `/api/health` require a bearer token.
 - The browser stores the token only in session storage.
-- Device actions, file access, printer control, code changes, and external side effects are not implemented in this prototype.
+- Device pairing and foreground heartbeats are implemented; task dispatch/execution, file access, printer control, code changes, and external side effects are not implemented in this prototype.
+- The device-pairing migration must be applied once to every D1 database, whether new or existing.
 - Do not expose an unauthenticated deployment to the public internet.
 - Physical fabrication and simulation jobs must require explicit approval and report verifiable results.
 
@@ -81,7 +85,7 @@ Cloudflare free quotas and product terms can change. This project does not enabl
 
 1. Cloud task/reminder/device core (this prototype).
 2. Real reminder dispatch and push notifications.
-3. Authenticated Mac device agent with a narrow allowlist.
+3. Local agent foundation (tool inventory, device pairing and heartbeat) is implemented; secure task dispatch and approved tool execution remain planned.
 4. Voice input/output and task planning.
 5. Software engineering tools.
 6. Mechanical CAD prototype: browser-based editable primitives, rectangle and circle sketch-profile tools, extruded preview solids, JSON project save/load, STL and OpenSCAD export, plus a FreeCAD macro that creates native Sketcher profile objects and Part Extrusion features and exports FCStd/STEP/STL. Exported FreeCAD rectangle and circle sketches receive geometric and dimensional constraints; the browser does not yet have an interactive constraint solver. Revolve/pocket, booleans, fillets/chamfers, feature-history editing, assemblies and verified print preparation remain planned. Run the downloaded `.FCMacro` inside FreeCAD; the browser does not launch or control FreeCAD.

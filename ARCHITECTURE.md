@@ -38,4 +38,4 @@ The exact Creality connection method depends on the printer model and firmware. 
 
 ## Security boundaries
 
-See [SECURITY.md](SECURITY.md). All non-health API endpoints require a bearer token. Device identity and scoped permissions will replace the shared prototype token before local agents are introduced.
+See [SECURITY.md](SECURITY.md). Dashboard APIs use the dashboard bearer token; local-agent heartbeats use a separate per-device token. Fine-grained scopes, token revocation and action approvals remain future work.
