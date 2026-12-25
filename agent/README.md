@@ -39,9 +39,11 @@ PYTHONPATH=agent python3 -m jarvis_agent doctor --json
 export JARVIS_API_URL="https://YOUR-WORKER-ORIGIN"
 export JARVIS_AGENT_TOKEN="PASTE_THE_ONE_TIME_TOKEN"
 jarvis-agent heartbeat
+# Keep the Mac marked online while this foreground process is running:
+jarvis-agent watch
 ```
 
-For local Wrangler development, the URL can be `http://127.0.0.1:8787`. Remote origins must use HTTPS. The CLI reads the token from the environment rather than a command-line argument, avoiding shell-history and process-list exposure. The heartbeat is one-shot; continuous background service, Keychain storage, task dispatch and tool execution are not implemented yet. If a token is lost, register a new device rather than attempting to recover the original secret.
+For local Wrangler development, the URL can be `http://127.0.0.1:8787`. Remote origins must use HTTPS. The CLI reads the token from the environment rather than a command-line argument, avoiding shell-history and process-list exposure. `heartbeat` sends once; `watch` sends every 45 seconds by default and stops with Ctrl+C. It is a foreground process, not a background service or launch-at-login daemon. Keychain storage, task dispatch and tool execution are not implemented yet. If a token is lost, register a new device rather than attempting to recover the original secret.
 
 ## What it detects
 
