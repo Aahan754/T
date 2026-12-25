@@ -12,7 +12,7 @@ The first vertical slice provides:
 - Reminder scheduling data (cloud scheduler integration is a later milestone).
 - Explicit boundaries between cloud work and work that requires an online local device.
 
-The local agent now runs non-destructive KiCad schematic ERC and PCB DRC checks and writes user-selected JSON reports. Mechanical CAD, CFD, circuit simulation, structural simulation, Creality printing, and computational chemistry still need task-specific adapters and verification.
+The local agent runs non-destructive KiCad schematic ERC and PCB DRC checks, and it can calculate basic non-reactive molecular descriptors with RDKit. Mechanical CAD execution, CFD, circuit simulation, structural simulation, Creality printing, and broader chemical-process modeling still need task-specific adapters and verification.
 
 ## Local engineering agent
 
@@ -90,6 +90,7 @@ Cloudflare free quotas and product terms can change. This project does not enabl
 5. Software engineering tools.
 6. Mechanical CAD prototype: browser-based editable primitives, rectangle and circle sketch-profile tools, extruded preview solids, JSON project save/load, STL and OpenSCAD export, plus a FreeCAD macro that creates native Sketcher profile objects and Part Extrusion features and exports FCStd/STEP/STL. Exported FreeCAD rectangle and circle sketches receive geometric and dimensional constraints; the browser does not yet have an interactive constraint solver. Revolve/pocket, booleans, fillets/chamfers, feature-history editing, assemblies and verified print preparation remain planned. Run the downloaded `.FCMacro` inside FreeCAD; the browser does not launch or control FreeCAD.
 7. Engineering adapters: KiCad ERC/DRC is implemented; OpenFOAM, ngspice, CalculiX, ParaView and the Creality-compatible print bridge remain planned.
+8. Safe computational chemistry: RDKit molecular descriptors are implemented; broader virtual process/property analysis remains planned.
 8. Safe computational chemistry adapters (RDKit, Cantera, DWSIM) for virtual modeling and data analysis only.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) and [SECURITY.md](SECURITY.md).
