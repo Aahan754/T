@@ -71,7 +71,7 @@ Cloudflare free quotas and product terms can change. This project does not enabl
 3. Authenticated Mac device agent with a narrow allowlist.
 4. Voice input/output and task planning.
 5. Software engineering tools.
-6. Mechanical CAD prototype: browser-based editable primitives, rectangle and circle sketch-profile tools, extruded preview solids, JSON project save/load, STL and OpenSCAD export, plus a FreeCAD macro that creates native Sketcher profile objects and Part Extrusion features and exports FCStd/STEP/STL. Sketch profiles are currently unconstrained. Revolve/pocket, booleans, fillets/chamfers, feature-history editing, assemblies and verified print preparation remain planned. Run the downloaded `.FCMacro` inside FreeCAD; the browser does not launch or control FreeCAD.
+6. Mechanical CAD prototype: browser-based editable primitives, rectangle and circle sketch-profile tools, extruded preview solids, JSON project save/load, STL and OpenSCAD export, plus a FreeCAD macro that creates native Sketcher profile objects and Part Extrusion features and exports FCStd/STEP/STL. Exported FreeCAD rectangle and circle sketches receive geometric and dimensional constraints; the browser does not yet have an interactive constraint solver. Revolve/pocket, booleans, fillets/chamfers, feature-history editing, assemblies and verified print preparation remain planned. Run the downloaded `.FCMacro` inside FreeCAD; the browser does not launch or control FreeCAD.
 7. Engineering adapters: KiCad, OpenFOAM, ngspice, CalculiX, ParaView and Creality-compatible print bridge.
 8. Safe computational chemistry adapters (RDKit, Cantera, DWSIM) for virtual modeling and data analysis only.
 
