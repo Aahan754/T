@@ -72,7 +72,7 @@
       <section id="view-cad" class="view hidden">
         <div class="cad-toolbar">
           <div><div class="eyebrow cyan">PARAMETRIC MODELING / MILLIMETERS</div><p>Create editable solid parts, inspect them in 3D, and export manufacturing files.</p></div>
-          <div class="cad-actions"><button class="secondary" id="cad-save">Save project</button><button class="secondary" id="cad-open">Open project</button><input id="cad-file" type="file" accept=".json,application/json" hidden><button class="secondary" id="cad-export-scad">Export SCAD</button><button class="primary" id="cad-export-stl">Export STL</button></div>
+          <div class="cad-actions"><button class="secondary" id="cad-save">Save project</button><button class="secondary" id="cad-open">Open project</button><input id="cad-file" type="file" accept=".json,application/json" hidden><button class="secondary" id="cad-export-scad">Export SCAD</button><button class="secondary" id="cad-export-freecad">FreeCAD macro</button><button class="primary" id="cad-export-stl">Export STL</button></div>
         </div>
         <div class="cad-workspace">
           <aside class="cad-library panel">
@@ -93,7 +93,7 @@
             <div id="cad-properties-content" class="cad-properties-content"><div class="empty">Select or add a part to edit its parameters.</div></div>
           </aside>
         </div>
-        <div class="notice cad-note"><span>i</span><div><b>Prototype CAD scope</b><p>This is a working parametric primitive modeler. It exports STL meshes and OpenSCAD source. It is not yet a feature-tree CAD kernel: sketches, fillets, booleans, assemblies, STEP export and manufacturing validation are not implemented.</p></div></div>
+        <div class="notice cad-note"><span>i</span><div><b>Prototype CAD scope</b><p>The browser editor handles editable primitives and STL / OpenSCAD export. Use FreeCAD macro export to create a native FreeCAD document and export FCStd, STEP and STL from FreeCAD. Sketches, constraints, feature history, booleans, fillets/chamfers and assemblies are still planned; exported geometry must be inspected in FreeCAD and your slicer before fabrication.</p></div></div>
       </section>
 
       <section id="view-settings" class="view hidden">
