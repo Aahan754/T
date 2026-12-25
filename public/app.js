@@ -125,11 +125,10 @@ $("#device-form").addEventListener("submit", async (event) => {
         'jarvis-agent heartbeat',
         'jarvis-agent watch'
       ].join(String.fromCharCode(10));
-      alert([
-        "Device registered. Copy this one-time pairing setup now; the token will not be shown again.",
-        "",
+      window.prompt(
+        "Copy these one-time commands into the Mac terminal. The pairing token will not be shown again.",
         commands
-      ].join(String.fromCharCode(10)));
+      );
     }
   } catch (error) { alert(error.message); } finally { submit.disabled = false; }
 });
