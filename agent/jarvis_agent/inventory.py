@@ -23,7 +23,7 @@ class ToolProbe:
 
 
 PROBES: tuple[ToolProbe, ...] = (
-    ToolProbe("kicad", "KiCad", "pcb", ("kicad-cli",)),
+    ToolProbe("kicad", "KiCad", "pcb", ("kicad-cli",), ("KiCad.app",)),
     ToolProbe("freecad", "FreeCAD", "mechanical_cad", ("FreeCAD", "freecad"), ("FreeCAD.app",)),
     ToolProbe("openscad", "OpenSCAD", "mechanical_cad", ("openscad",), ("OpenSCAD.app",)),
     ToolProbe("openfoam", "OpenFOAM", "cfd", ("foamVersion", "simpleFoam")),
