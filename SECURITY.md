@@ -22,7 +22,7 @@
 - Fine-grained file/app permissions.
 - Continuous local-agent service, task dispatch and engineering-tool execution.
 
-Do not connect a local device agent or expose this prototype publicly until these controls are implemented. Keep the deployment private and use a strong random token.
+Device heartbeat is the only enabled local-agent network action. Do not enable tool execution or expose this prototype publicly until the remaining authorization, rate-limit, revocation and file/app permission controls are implemented. Keep the deployment private and use a strong random dashboard token.
 
 ## Human approval required
 
