@@ -31,8 +31,7 @@ function now(): string {
 
 function createAgentToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
-  const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join("");
-  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 async function tokenHash(token: string): Promise<string> {
