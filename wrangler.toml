@@ -1,0 +1,16 @@
+name = "t-jarvis"
+main = "src/index.ts"
+compatibility_date = "2026-12-25"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "t-jarvis"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+APP_ENV = "development"

@@ -1,0 +1,2 @@
+# Copy to .dev.vars and replace with a long random value.
+JARVIS_API_TOKEN=replace-with-a-long-random-secret

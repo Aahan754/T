@@ -1,0 +1,10 @@
+{
+  "name": "T — JARVIS",
+  "short_name": "T",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080d17",
+  "theme_color": "#080d17",
+  "description": "Personal engineering command center",
+  "icons": []
+}
