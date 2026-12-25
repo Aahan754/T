@@ -53,9 +53,10 @@ Requirements: Node.js 20+ and npm.
 3. Copy `.dev.vars.example` to `.dev.vars`.
 4. Generate a token with `npm run token`, then paste it into `.dev.vars` as `JARVIS_API_TOKEN=...`.
 5. Initialize the local D1 database: `npm run db:local`.
-6. Start the app: `npm run dev`.
-7. Open the local URL printed by Wrangler and paste the same token into Settings.
-8. Open **Devices → Register device** to create a device-specific pairing token. Copy the one-time terminal commands shown by the dashboard and run them in the Mac terminal after installing the local agent.
+6. Apply the device-pairing migration: `npm run db:migrate:local` (run once per database, including fresh local databases).
+7. Start the app: `npm run dev`.
+8. Open the local URL printed by Wrangler and paste the same token into Settings.
+9. Open **Devices → Register device** to create a device-specific pairing token. Copy the one-time terminal commands shown by the dashboard and run them in the Mac terminal after installing the local agent.
 
 The checked-in D1 ID is a local-development placeholder. You do **not** need to create a Cloudflare account or remote database to run the local prototype.
 
@@ -65,8 +66,9 @@ The checked-in D1 ID is a local-development placeholder. You do **not** need to 
 2. Create a D1 database: `npx wrangler d1 create t-jarvis`.
 3. Replace the placeholder `database_id` in `wrangler.toml` with the ID returned by Wrangler.
 4. Apply the schema: `npm run db:remote`.
-5. Set the production token: `npx wrangler secret put JARVIS_API_TOKEN`.
-6. Deploy: `npm run deploy`.
+5. Apply the device-pairing migration: `npm run db:migrate:remote` (once per database).
+6. Set the production token: `npx wrangler secret put JARVIS_API_TOKEN`.
+7. Deploy: `npm run deploy`.
 
 Cloudflare free quotas and product terms can change. This project does not enable paid fallbacks or automatic plan upgrades. Check current account limits before deploying.
 
@@ -75,7 +77,7 @@ Cloudflare free quotas and product terms can change. This project does not enabl
 - All API routes except `/api/health` require a bearer token.
 - The browser stores the token only in session storage.
 - Device pairing and one-shot heartbeat are implemented; continuous task execution, file access, printer control, code changes, and external side effects are not implemented in this prototype.
-- For databases created before device pairing, run `npm run db:migrate:local` once. For an existing remote D1 database, run `npm run db:migrate:remote` once. Fresh databases initialized from the updated `schema.sql` already include the column and do not need the migration.
+- The device-pairing migration must be applied once to every D1 database, whether new or existing.
 - Do not expose an unauthenticated deployment to the public internet.
 - Physical fabrication and simulation jobs must require explicit approval and report verifiable results.
 
