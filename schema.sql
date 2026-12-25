@@ -34,10 +34,8 @@ CREATE TABLE IF NOT EXISTS devices (
     CHECK (status IN ('online','offline')),
   last_seen TEXT,
   capabilities_json TEXT NOT NULL DEFAULT '[]',
-  created_at TEXT NOT NULL,
-  agent_token_hash TEXT
+  created_at TEXT NOT NULL
 );
-CREATE UNIQUE INDEX IF NOT EXISTS idx_devices_agent_token_hash ON devices(agent_token_hash);
 
 CREATE TABLE IF NOT EXISTS audit_events (
   id TEXT PRIMARY KEY,
